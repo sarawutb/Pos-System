@@ -1,0 +1,99 @@
+﻿@* <div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">AppPosSystem</a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="counter">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="weather">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
+            </NavLink>
+        </div>
+    </nav>
+</div>
+ *@
+ @inject NavMenuViewModel viewModel
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">Pos System v1.0.0</a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column">
+        @{
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> หน้าหลัก
+                </NavLink>
+            </div>
+            if (viewModel.AllMenus != null)
+            {
+                @foreach (var menu in viewModel.AllMenus)
+                {
+                    <div class="nav-item px-3">
+                        @if (menu.SubMenus != null && menu.SubMenus.Any())
+                        {
+                            <NavLink class="nav-link d-flex align-items-center" @onclick="() => ToggleSubmenu(menu.Key)">
+                                <i class="@menu.Icon mb-25" aria-hidden="true"></i>
+                                <span class="ms-2" style="line-height:25px;">@menu.Title</span>
+                                <i class="ms-auto bi mb-25 @(IsSubmenuOpen(menu.Key) ? "bi-chevron-up" : "bi-chevron-down")"></i>
+                            </NavLink>
+
+                            @if (IsSubmenuOpen(menu.Key))
+                            {
+                                <ul class="submenu ps-4">
+                                    @foreach (var subMenu in menu.SubMenus)
+                                    {
+                                        <li>
+                                            <NavLink class="nav-link" href="@subMenu.Url" Match="NavLinkMatch.Prefix" style="margin:10px 0">
+                                                <i class="bi bi-caret-right-fill mb-25"></i>
+                                                <span style="line-height:25px;">@subMenu.Title</span>
+                                            </NavLink>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        }
+                        else
+                        {
+                            <NavLink class="nav-link" href="@menu.Url" Match="NavLinkMatch.Prefix">
+                                <i class="@menu.Icon mb-25" aria-hidden="true"></i>
+                                <span class="ms-2" style="line-height:25px;">@menu.Title</span>
+                            </NavLink>
+                        }
+                    </div>
+                }
+            }
+        }
+    </nav>
+</div>
+
+@code {
+    private Dictionary<string, bool> submenuStates = new();
+
+    void ToggleSubmenu(string key)
+    {
+        submenuStates[key] = !submenuStates.GetValueOrDefault(key);
+    }
+
+    bool IsSubmenuOpen(string key) => submenuStates.GetValueOrDefault(key);
+}
+
